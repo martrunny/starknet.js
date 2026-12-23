@@ -1,3 +1,9 @@
+## [11.14.8](https://github.com/starknet-foundation/starknet.js/compare/v11.14.7...v11.14.8) (2026-12-23)
+
+### Bug Fixes
+
+- **calldata:** detect the ABI version past a constructor without inputs ([88b7039](https://github.com/starknet-foundation/starknet.js/commit/88b7039e34098d0ac8e17030d74ee13bd6ad3e2f)), closes [#1243](https://github.com/starknet-foundation/starknet.js/issues/1243)
+
 ## [11.14.7](https://github.com/starknet-foundation/starknet.js/compare/v11.14.6...v11.14.7) (2026-12-23)
 
 ### Performance Improvements
