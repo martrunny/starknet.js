@@ -287,6 +287,16 @@ describe('isCairo1Abi', () => {
 });
 
 describe('getAbiContractVersion', () => {
+  // Written as Cairo 2 writes them: a constructor entry has a name and inputs, no outputs.
+  const constructorWithoutInputs = { type: 'constructor', name: 'constructor', inputs: [] };
+  const viewFunction = {
+    type: 'function',
+    name: 'get_counter',
+    inputs: [],
+    outputs: [{ type: 'core::integer::u128' }],
+    state_mutability: 'view',
+  };
+
   // Cairo 0 specific: when Cairo 0 support is dropped, keep this test only if Starknet still
   // holds Cairo 0 contracts; otherwise remove it.
   test('should return Cairo 0 contract version', () => {
@@ -306,6 +316,45 @@ describe('getAbiContractVersion', () => {
 
   test('should return undefined values for cairo and compiler', () => {
     const contractVersion: ContractVersion = getAbiContractVersion([{}]);
+    expect(contractVersion).toEqual({ cairo: undefined, compiler: undefined });
+  });
+
+  test('should skip a constructor without inputs', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      constructorWithoutInputs,
+      viewFunction,
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should skip a function without inputs or outputs and a constructor without inputs', () => {
+    const externalFunction = {
+      type: 'function',
+      name: 'increment',
+      inputs: [],
+      outputs: [],
+      state_mutability: 'external',
+    };
+    const contractVersion: ContractVersion = getAbiContractVersion([
+      externalFunction,
+      constructorWithoutInputs,
+      viewFunction,
+    ]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should read the inputs of a constructor when the abi has no function', () => {
+    const constructorWithInputs = {
+      type: 'constructor',
+      name: 'constructor',
+      inputs: [{ name: 'name', type: 'core::felt252' }],
+    };
+    const contractVersion: ContractVersion = getAbiContractVersion([constructorWithInputs]);
+    expect(contractVersion).toEqual({ cairo: '1', compiler: '1' });
+  });
+
+  test('should return undefined values when the only entry is a constructor without inputs', () => {
+    const contractVersion: ContractVersion = getAbiContractVersion([constructorWithoutInputs]);
     expect(contractVersion).toEqual({ cairo: undefined, compiler: undefined });
   });
 });

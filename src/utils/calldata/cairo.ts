@@ -214,7 +214,7 @@ export function isTypeNonZero(type: string): boolean {
  * The compiler version is only a guess: '2' when the abi has an `interface` entry, '1' for
  * another Cairo 1 abi. The guess is wrong for a contract compiled by Cairo 2 that has no
  * `interface` entry (no external function, or functions declared one by one with
- * `#[external(v0)]`): the answer is '1'.
+ * `#[external(v0)]`): the answer is '1' when the abi is recognized as Cairo 1.
  * For a declared class, `provider.getContractVersion` gives the real compiler version: it reads
  * it in the Sierra program.
  * @param abi the abi of the contract
@@ -232,11 +232,12 @@ export function getAbiContractVersion(abi: Abi): ContractVersion {
   }
 
   // determine by function io types "Cairo 1.1" or "Cairo 0.0"
-  // find first function with inputs or outputs
+  // find the first function with inputs or outputs, or constructor with inputs: a constructor
+  // entry written by Cairo 2 has no `outputs`
   const testSubject = abi.find(
     (it) =>
       (it.type === 'function' || it.type === 'constructor') &&
-      (it.inputs.length || it.outputs.length)
+      (it.inputs.length || (it.type === 'function' && it.outputs.length))
   );
 
   if (!testSubject) {
